@@ -107,11 +107,11 @@
         }
         .runway-centerline {
             background-image: repeating-linear-gradient(
-                to bottom,
-                rgba(248, 250, 252, 0.92) 0px,
-                rgba(248, 250, 252, 0.92) 38px,
-                transparent 38px,
-                transparent 96px
+                    to bottom,
+                    rgba(248, 250, 252, 0.92) 0px,
+                    rgba(248, 250, 252, 0.92) 38px,
+                    transparent 38px,
+                    transparent 96px
             );
             animation: runwayScrollVertical 1.6s linear infinite;
             will-change: background-position;
@@ -230,4 +230,1115 @@
         #ambient-fx-layer {
             position: fixed;
             inset: 0;
-            pointer
+            pointer-events: none;
+            z-index: 35;
+            overflow: hidden;
+        }
+        .raindrop {
+            position: absolute;
+            top: -40px;
+            width: 1.5px;
+            border-radius: 9999px;
+            background: linear-gradient(to bottom, transparent, rgba(247, 217, 207, 0.52), rgba(255, 255, 255, 0.25));
+            will-change: transform, opacity;
+            animation: rainFall linear infinite;
+        }
+        @keyframes rainFall {
+            0% { transform: translate3d(0, -10vh, 0) rotate(8deg); opacity: 0; }
+            12% { opacity: 0.7; }
+            88% { opacity: 0.55; }
+            100% { transform: translate3d(-32px, 112vh, 0) rotate(8deg); opacity: 0; }
+        }
+        .petal {
+            position: absolute;
+            top: -40px;
+            border-radius: 150% 0 150% 0;
+            will-change: transform, opacity;
+            animation: petalDrift ease-in-out infinite;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+        }
+        .petal-rose {
+            background: radial-gradient(circle at 30% 30%, #f9c6cf 0%, #d46a7e 60%, #8f2d45 100%);
+        }
+        .petal-marigold {
+            background: radial-gradient(circle at 30% 30%, #ffe09e 0%, #f0a83c 60%, #b86614 100%);
+        }
+        @keyframes petalDrift {
+            0% { transform: translate3d(0, -10vh, 0) rotate(0deg) rotateY(0deg); opacity: 0; }
+            10% { opacity: 0.85; }
+            50% { transform: translate3d(28px, 50vh, 0) rotate(160deg) rotateY(180deg); opacity: 0.78; }
+            90% { opacity: 0.65; }
+            100% { transform: translate3d(-22px, 112vh, 0) rotate(320deg) rotateY(360deg); opacity: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #ambient-fx-layer { display: none !important; }
+        }
+    </style>
+</head>
+<body class="locked font-sans antialiased selection:bg-gold selection:text-navy-deep">
+
+<!-- Audio Files: Place announcement.mp3 and ramayana-mangal-rang.mp3 in the same folder as index.html -->
+<audio id="announcementAudio" src="announcement.mp3" preload="none" playsinline></audio>
+<audio id="bgMusic" src="ramayana-mangal-rang.mp3" loop preload="auto" playsinline></audio>
+
+<!-- =========================================================
+     1. PRE-FLIGHT VERTICAL RUNWAY TAKEOFF LOADING SCREEN
+     ========================================================= -->
+<div id="preflight-gate" class="fixed inset-0 z-[100] flex flex-col items-center justify-between bg-navy-deep overflow-hidden transition-opacity duration-1000 cursor-pointer">
+    <!-- Twinkling Night Sky Stars -->
+    <div id="stars-container" class="absolute inset-0 pointer-events-none"></div>
+
+    <!-- Subtle Radar Pulse Centered in Sky -->
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[520px] h-[520px] sm:w-[700px] sm:h-[700px] rounded-full border border-gold/10 pointer-events-none">
+        <div class="absolute inset-0 rounded-full radar-sweep opacity-55"></div>
+        <div class="absolute inset-[18%] rounded-full border border-gold/10"></div>
+        <div class="absolute inset-[36%] rounded-full border border-gold/10"></div>
+    </div>
+
+    <!-- Distant Himachal Mountain Silhouettes framing Left & Right -->
+    <svg class="absolute inset-y-0 left-0 w-[34vw] sm:w-[30vw] h-full pointer-events-none opacity-75" viewBox="0 0 360 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 0 L60 120 L18 250 L95 390 L38 540 L125 690 L48 900 H0 Z" fill="#1e1021"/>
+        <path d="M0 160 L45 270 L12 400 L72 560 L24 720 L92 900 H0 Z" fill="#130815" fill-opacity="0.9"/>
+    </svg>
+    <svg class="absolute inset-y-0 right-0 w-[34vw] sm:w-[30vw] h-full pointer-events-none opacity-75" viewBox="0 0 360 900" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M360 0 L300 120 L342 250 L265 390 L322 540 L235 690 L312 900 H360 Z" fill="#1e1021"/>
+        <path d="M360 160 L315 270 L348 400 L288 560 L336 720 L268 900 H360 Z" fill="#130815" fill-opacity="0.9"/>
+    </svg>
+
+    <!-- Vertical Perspective Runway running straight up the center -->
+    <div id="runway-surface" class="absolute inset-0 flex justify-center items-stretch pointer-events-none overflow-hidden">
+        <div class="runway-deck relative w-[240px] sm:w-[310px] md:w-[360px] h-full border-x border-gold/25 flex justify-center overflow-hidden">
+            <!-- Left Runway Edge Gold Lights -->
+            <div class="absolute left-2.5 sm:left-4 top-0 bottom-0 flex flex-col justify-between py-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold runway-light" style="animation-delay:0.9s"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-light runway-light" style="animation-delay:0.75s"></span>
+                <span class="w-2 h-2 rounded-full bg-gold runway-light" style="animation-delay:0.6s"></span>
+                <span class="w-2 h-2 rounded-full bg-gold-light runway-light" style="animation-delay:0.45s"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold runway-light" style="animation-delay:0.3s"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-light runway-light" style="animation-delay:0.15s"></span>
+                <span class="w-3 h-3 rounded-full bg-gold runway-light" style="animation-delay:0.0s"></span>
+            </div>
+            <!-- Right Runway Edge Gold Lights -->
+            <div class="absolute right-2.5 sm:right-4 top-0 bottom-0 flex flex-col justify-between py-6">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold runway-light" style="animation-delay:0.9s"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-light runway-light" style="animation-delay:0.75s"></span>
+                <span class="w-2 h-2 rounded-full bg-gold runway-light" style="animation-delay:0.6s"></span>
+                <span class="w-2 h-2 rounded-full bg-gold-light runway-light" style="animation-delay:0.45s"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold runway-light" style="animation-delay:0.3s"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-gold-light runway-light" style="animation-delay:0.15s"></span>
+                <span class="w-3 h-3 rounded-full bg-gold runway-light" style="animation-delay:0.0s"></span>
+            </div>
+
+            <!-- Approach Threshold Bars near Bottom -->
+            <div class="absolute bottom-4 inset-x-10 flex justify-between opacity-65">
+                <span class="w-3 h-8 rounded-sm bg-cloud/80"></span>
+                <span class="w-3 h-8 rounded-sm bg-cloud/80"></span>
+                <span class="w-3 h-8 rounded-sm bg-cloud/80"></span>
+                <span class="w-3 h-8 rounded-sm bg-cloud/80"></span>
+            </div>
+
+            <!-- Animated Vertical Centerline Dashes -->
+            <div class="runway-centerline w-2 sm:w-2.5 h-full opacity-90"></div>
+        </div>
+    </div>
+
+    <!-- Top Flight Badge & Title -->
+    <div class="relative z-10 max-w-2xl mx-auto px-6 pt-10 sm:pt-12 text-center flex flex-col items-center">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-gold/45 bg-navy-light/85 text-[11px] sm:text-xs tracking-[0.26em] uppercase text-gold-light mb-4 shadow-lg">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>FLIGHT DS-2027 &bull; SUJANPUR TIHRA</span>
+        </div>
+
+        <h1 class="font-cinzel text-2xl sm:text-4xl font-semibold tracking-wide text-gold-foil leading-tight mb-1.5">
+            Capt. Devashish <span class="font-playfair italic text-gold font-normal">&amp;</span> Capt. Shatakshi
+        </h1>
+        <p class="text-[11px] sm:text-xs uppercase tracking-[0.3em] text-cloud/75">
+            Two Pilots. One Forever Flight.
+        </p>
+    </div>
+
+    <!-- Bottom Center Vertical Top-Down Airplane on Runway -->
+    <div class="relative z-20 flex flex-col items-center justify-end mt-auto mb-6 sm:mb-8 pointer-events-none">
+        <div id="gate-plane" class="plane-idle relative flex flex-col items-center">
+            <!-- Sleek, Proportionate Top-Down Commercial Jet SVG oriented straight UP -->
+            <svg class="w-[66px] sm:w-[82px] md:w-[88px] h-auto drop-shadow-[0_14px_24px_rgba(0,0,0,0.85)]" viewBox="0 0 180 340" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="topFuselageGrad" x1="65" y1="0" x2="115" y2="0" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#cbd5e1"/>
+                        <stop offset="50%" stop-color="#f8fafc"/>
+                        <stop offset="100%" stop-color="#94a3b8"/>
+                    </linearGradient>
+                    <linearGradient id="wingGradLeft" x1="82" y1="128" x2="8" y2="210" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f1f5f9"/>
+                        <stop offset="100%" stop-color="#94a3b8"/>
+                    </linearGradient>
+                    <linearGradient id="wingGradRight" x1="98" y1="128" x2="172" y2="210" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stop-color="#f1f5f9"/>
+                        <stop offset="100%" stop-color="#94a3b8"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- Swept Main Wings -->
+                <path d="M74 128 L10 206 C6 210 7 218 14 220 L34 216 L74 184 Z" fill="url(#wingGradLeft)" stroke="#0b192c" stroke-width="1.2"/>
+                <path d="M106 128 L170 206 C174 210 173 218 166 220 L146 216 L106 184 Z" fill="url(#wingGradRight)" stroke="#0b192c" stroke-width="1.2"/>
+
+                <!-- Gold Wing Trim Stripes -->
+                <path d="M74 135 L15 210" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M106 135 L165 210" stroke="#d4af37" stroke-width="1.5" stroke-linecap="round"/>
+
+                <!-- Wingtip Navigation Beacons (Red Left, Green Right) -->
+                <circle cx="9" cy="212" r="3.6" fill="#ef4444" class="beacon-blink"/>
+                <circle cx="171" cy="212" r="3.6" fill="#22c55e" class="beacon-blink"/>
+
+                <!-- Twin Jet Engines under Wings -->
+                <g>
+                    <rect x="47" y="158" width="12" height="30" rx="6" fill="#0b192c" stroke="#d4af37" stroke-width="1.1"/>
+                    <ellipse cx="53" cy="188" rx="4.5" ry="2.8" fill="#f3e5ab" opacity="0.9"/>
+                    <rect x="121" y="158" width="12" height="30" rx="6" fill="#0b192c" stroke="#d4af37" stroke-width="1.1"/>
+                    <ellipse cx="127" cy="188" rx="4.5" ry="2.8" fill="#f3e5ab" opacity="0.9"/>
+                </g>
+
+                <!-- Rear Horizontal Stabilizers (Tailplane) -->
+                <path d="M78 268 L46 308 L54 317 L82 296 Z" fill="#cbd5e1" stroke="#0b192c" stroke-width="1"/>
+                <path d="M102 268 L134 308 L126 317 L98 296 Z" fill="#cbd5e1" stroke="#0b192c" stroke-width="1"/>
+
+                <!-- Main Fuselage (pointed straight UP) -->
+                <path d="M90 12 C103 18 109 48 109 84 V266 C109 290 100 316 90 326 C80 316 71 290 71 266 V84 C71 48 77 18 90 12 Z" fill="url(#topFuselageGrad)" stroke="#d4af37" stroke-width="1.4"/>
+
+                <!-- Cockpit Windshield -->
+                <path d="M80 50 C84 41 96 41 100 50 L98 59 C94 56 86 56 82 59 Z" fill="#0b192c" stroke="#d4af37" stroke-width="0.9"/>
+
+                <!-- Vertical Tail Fin Ridge -->
+                <path d="M90 256 L90 324" stroke="#0b192c" stroke-width="4" stroke-linecap="round"/>
+                <path d="M90 258 L90 322" stroke="#d4af37" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+
+            <!-- Compact Fuselage Name Callout directly below the sleek jet -->
+            <div class="-mt-1 px-3 py-0.5 rounded-full bg-navy-deep/90 border border-gold/50 shadow-md">
+                    <span class="font-cinzel text-[9px] sm:text-[10px] font-bold tracking-[0.18em] text-gold-light uppercase whitespace-nowrap">
+                        Devashish &amp; Shatakshi
+                    </span>
+            </div>
+
+            <!-- Twin Glowing Contrails / Afterburners (synchronized with vertical takeoff) -->
+            <div class="relative w-full h-0 flex justify-center pointer-events-none">
+                <div class="contrail-vertical absolute top-[-18px] left-[36%] w-1.5 rounded-full opacity-0 bg-gradient-to-b from-gold-light via-gold/70 to-transparent blur-[2px]"></div>
+                <div class="contrail-vertical absolute top-[-18px] right-[36%] w-1.5 rounded-full opacity-0 bg-gradient-to-b from-gold-light via-gold/70 to-transparent blur-[2px]"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Action Control (No Announcement Text or Subtitles) -->
+    <div class="relative z-30 pb-9 sm:pb-11 px-6 text-center">
+        <button id="takeoff-btn" type="button" class="group inline-flex items-center gap-3 px-8 sm:px-10 py-4 rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light text-navy-deep font-cinzel font-bold text-sm sm:text-base tracking-[0.2em] uppercase shadow-[0_0_32px_rgba(212,175,55,0.4)] hover:shadow-[0_0_50px_rgba(212,175,55,0.7)] transition-all duration-300 transform hover:scale-[1.03] active:scale-[0.98]">
+            <svg class="w-5 h-5 transition-transform duration-300 group-hover:-translate-y-1" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+            </svg>
+            <span>Let's Takeoff</span>
+        </button>
+    </div>
+</div>
+
+<!-- Soft Crossfade Veil for Takeoff Transition -->
+<div id="takeoff-veil" class="fixed inset-0 z-[90] pointer-events-none opacity-0"></div>
+
+<!-- Ambient Falling Raindrops & Petals Layer (activated on main page launch) -->
+<div id="ambient-fx-layer" class="opacity-0 transition-opacity duration-1000" aria-hidden="true"></div>
+
+<!-- Floating Audio Controls (Shown after Takeoff) -->
+<div id="audio-controls" class="fixed bottom-5 right-5 z-50 hidden">
+    <button id="mute-toggle-btn" type="button" aria-label="Toggle Audio"
+            class="w-12 h-12 rounded-full glass-navy border border-gold/50 text-gold flex items-center justify-center shadow-[0_0_20px_rgba(217,154,140,0.3)] hover:scale-105 transition-transform">
+        <svg id="icon-unmuted" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-muted" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+    </button>
+</div>
+
+<!-- =========================================================
+     MAIN WEDDING INVITATION CONTENT
+     ========================================================= -->
+<main id="main-content" class="opacity-0 transition-opacity duration-1000">
+
+    <!-- 2. HERO: BRIDE & GROOM FEATURE SECTION -->
+    <section id="couple" class="relative min-h-[92vh] flex flex-col items-center justify-center px-4 sm:px-6 pt-20 pb-16 text-center overflow-hidden">
+        <div class="relative z-10 max-w-4xl mx-auto w-full reveal">
+            <p class="font-sans text-[11px] sm:text-xs uppercase tracking-[0.35em] text-gold-light/90 mb-3">
+                &#x0965; Shri Ganeshaya Namah &#x0965;
+            </p> <p class="font-sans text-[11px] sm:text-xs uppercase tracking-[0.35em] text-gold-light/90 mb-3">
+             &#x0965; Shri Tuljabhavani Mata Prasanna &#x0965;
+        </p>
+
+            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-gold/40 bg-navy-light/70 text-[11px] tracking-[0.26em] uppercase text-gold-light mb-8">
+                <svg class="w-4 h-4 text-gold" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                </svg>
+                <span>Flight DS-2027 &bull; Cleared for Forever</span>
+            </div>
+
+            <!-- Groom & Bride Names with Aviation Coupling Divider -->
+            <div class="glass-navy rounded-[2rem] p-8 sm:p-12 border border-gold/35 shadow-[0_25px_60px_rgba(0,0,0,0.55)]">
+                <p class="font-script text-3xl sm:text-4xl text-gold-light mb-6">
+                    With Love &amp; Blessings
+                </p>
+
+                <div class="flex flex-col md:flex-row items-center justify-center gap-6 md:gap-10">
+                    <!-- Groom -->
+                    <div class="flex-1 text-center">
+                        <h1 class="font-cinzel text-3xl sm:text-4xl lg:text-5xl font-semibold text-gold-foil leading-tight">
+                            Capt. Devashish<br>Sunil Takle
+                        </h1>
+                        <p class="text-xs text-cloud/65 mt-2 tracking-widest uppercase">Callsign: Captain Dev</p>
+                    </div>
+
+                    <!-- Romantic Aviation Coupling Divider -->
+                    <div class="flex md:flex-col items-center justify-center gap-2 shrink-0 py-1">
+                        <span class="w-10 md:w-px h-px md:h-10 bg-gradient-to-r md:bg-gradient-to-b from-transparent via-gold/70 to-transparent"></span>
+                        <div class="w-12 h-12 rounded-full border border-gold/50 bg-navy-deep/80 flex items-center justify-center shadow-[0_0_20px_rgba(217,154,140,0.3)]">
+                            <span class="font-script text-3xl text-gold-light leading-none">&amp;</span>
+                        </div>
+                        <span class="w-10 md:w-px h-px md:h-10 bg-gradient-to-r md:bg-gradient-to-b from-transparent via-gold/70 to-transparent"></span>
+                    </div>
+
+                    <!-- Bride -->
+                    <div class="flex-1 text-center">
+                        <h1 class="font-cinzel text-3xl sm:text-4xl lg:text-5xl font-semibold text-gold-foil leading-tight">
+                            Capt. Shatakshi<br>Awasthi
+                        </h1>
+                        <p class="text-xs text-cloud/65 mt-2 tracking-widest uppercase">Callsign: Captain Shatakshi</p>
+                    </div>
+                </div>
+
+                <div class="gold-rule max-w-sm mx-auto my-8"></div>
+
+                <p class="font-cinzel text-sm sm:text-base tracking-[0.22em] uppercase text-gold-light">
+                    Sunday, 24th January 2027 &bull; 10:30 AM Onwards
+                </p>
+                <p class="text-xs sm:text-sm tracking-[0.2em] uppercase text-cloud/70 mt-1.5">
+                    Sujanpur Tihra, Himachal Pradesh
+                </p>
+
+                <!-- Live Countdown Timer -->
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto mt-8">
+                    <div class="rounded-2xl bg-navy-deep/80 border border-gold/25 py-3 px-2">
+                        <span id="days" class="block font-cinzel text-xl sm:text-3xl font-semibold text-gold-light">00</span>
+                        <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-cloud/60">Days</span>
+                    </div>
+                    <div class="rounded-2xl bg-navy-deep/80 border border-gold/25 py-3 px-2">
+                        <span id="hours" class="block font-cinzel text-xl sm:text-3xl font-semibold text-gold-light">00</span>
+                        <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-cloud/60">Hours</span>
+                    </div>
+                    <div class="rounded-2xl bg-navy-deep/80 border border-gold/25 py-3 px-2">
+                        <span id="minutes" class="block font-cinzel text-xl sm:text-3xl font-semibold text-gold-light">00</span>
+                        <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-cloud/60">Mins</span>
+                    </div>
+                    <div class="rounded-2xl bg-navy-deep/80 border border-gold/25 py-3 px-2">
+                        <span id="seconds" class="block font-cinzel text-xl sm:text-3xl font-semibold text-gold-light">00</span>
+                        <span class="text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-cloud/60">Secs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="gold-rule max-w-xs mx-auto"></div>
+
+    <!-- 3. COUPLE PORTRAIT SHOWCASE (SCROLLABLE 8-PHOTO GALLERY) -->
+    <section id="portraits" class="py-20 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-12 reveal">
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-gold-foil mt-2">Flight Deck &amp; Forever</h2>
+            </div>
+
+            <div class="relative reveal">
+                <!-- Previous Arrow -->
+                <button id="gallery-prev" type="button" aria-label="Previous photo"
+                        class="hidden sm:flex items-center justify-center absolute -left-4 md:-left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full glass-navy border border-gold/45 text-gold shadow-xl hover:bg-navy-light transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+
+                <!-- Scrollable Track (1.jpg to 8.jpg) -->
+                <div id="gallery-track" class="flex gap-5 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-4 px-1">
+                    <!-- 1.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="1.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 1" class="w-full h-full object-cover object-top transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+1%0A(1.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">01 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 2.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="2.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 2" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+2%0A(2.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">02 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 3.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="3.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 3" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+3%0A(3.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">03 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 4.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="4.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 4" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+4%0A(4.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">04 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 5.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="5.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 5" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+5%0A(5.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">05 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 6.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="6.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 6" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+6%0A(6.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">06 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 7.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="7.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 7" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+7%0A(7.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">07 / 08</p>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 8.jpg -->
+                    <figure class="shrink-0 w-[82%] sm:w-[46%] lg:w-[32%] snap-center glass-navy rounded-3xl p-3 border border-gold/35 shadow-2xl">
+                        <div class="relative overflow-hidden rounded-2xl aspect-[4/5] bg-navy-deep">
+                            <img src="8.jpg" alt="Capt. Devashish &amp; Capt. Shatakshi - Photo 8" class="w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x1000/241426/d99a8c?text=Flight+Memory+8%0A(8.jpg)';">
+                        </div>
+                        <figcaption class="text-center pt-4 pb-1 px-2">
+                            <p class="font-cinzel text-xs tracking-[0.2em] text-gold uppercase">08 / 08</p>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <!-- Next Arrow -->
+                <button id="gallery-next" type="button" aria-label="Next photo"
+                        class="hidden sm:flex items-center justify-center absolute -right-4 md:-right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full glass-navy border border-gold/45 text-gold shadow-xl hover:bg-navy-light transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </button>
+
+                <!-- Pagination Dots -->
+                <div id="gallery-dots" class="flex items-center justify-center gap-2 mt-5"></div>
+            </div>
+        </div>
+    </section>
+
+    <div class="gold-rule max-w-xs mx-auto"></div>
+
+    <!-- 4. FAMILIES & BLESSINGS SECTION -->
+    <section id="families" class="py-20 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto text-center reveal">
+            <span class="text-xs uppercase tracking-[0.3em] text-gold-light">With Divine Grace</span>
+            <h2 class="font-cinzel text-3xl sm:text-5xl text-gold-foil mt-2 mb-10">Families &amp; Blessings</h2>
+
+            <div class="grid md:grid-cols-2 gap-6 mb-10">
+                <!-- Groom's Side -->
+                <div class="glass-navy rounded-3xl p-8 border border-gold/30">
+                    <p class="text-[11px] uppercase tracking-[0.25em] text-gold mb-3">Groom's Family</p>
+                    <h3 class="font-playfair text-2xl text-cloud mb-3">Mrs. Jaya Sunil Takle</h3>
+                    <p class="text-sm text-cloud/75 leading-relaxed font-light">
+                        With the cherished blessings and loving memory of her late husband,<br>
+                        <strong class="text-gold-light font-medium">Late Mr. Sunil Dattatraya Takle</strong><br>
+                        along with <strong class="text-cloud font-medium">The Takle Family</strong>.
+                    </p>
+                </div>
+
+                <!-- Bride's Side -->
+                <div class="glass-navy rounded-3xl p-8 border border-gold/30">
+                    <p class="text-[11px] uppercase tracking-[0.25em] text-gold mb-3">Bride's Family</p>
+                    <h3 class="font-playfair text-2xl text-cloud mb-3">Mrs. Punam &amp; Comdt. V. K. Awasthi</h3>
+                    <p class="text-sm text-cloud/75 leading-relaxed font-light">
+                        With the blessings and loving memories of<br>
+                        <strong class="text-gold-light font-medium">Late Smt. Meera Devi &amp; Late Shri Gian Dev Sharma</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Warm Invitation Message -->
+            <div class="glass-navy rounded-3xl p-8 sm:p-10 border border-gold/35">
+                <p class="font-playfair italic text-lg sm:text-2xl text-gold-light leading-relaxed">
+                    "As they embark upon a beautiful journey of love, togetherness, and lifelong companionship. Your gracious presence and blessings will add joy and warmth to this auspicious celebration and make the occasion truly memorable."
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <div class="gold-rule max-w-xs mx-auto"></div>
+
+    <!-- 5. FLIGHT ITINERARY (VERTICAL FLIGHT-PATH TIMELINE) -->
+    <section id="itinerary" class="py-20 px-4 sm:px-6">
+        <div class="max-w-4xl mx-auto">
+            <div class="text-center mb-16 reveal">
+                <span class="text-xs uppercase tracking-[0.3em] text-gold-light">Ceremonies &amp; Dress Codes</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-gold-foil mt-2">Flight Itinerary</h2>
+            </div>
+
+            <div class="relative border-l-2 border-dashed border-gold/40 ml-5 sm:ml-8 space-y-12">
+
+                <!-- DAY 1 -->
+                <div class="relative pl-8 sm:pl-12 reveal">
+                    <div class="absolute -left-[13px] top-1 w-6 h-6 rounded-full bg-navy-deep border-2 border-gold flex items-center justify-center shadow-[0_0_12px_rgba(212,175,55,0.6)]">
+                        <span class="w-2 h-2 rounded-full bg-gold"></span>
+                    </div>
+                    <p class="font-cinzel text-xs sm:text-sm uppercase tracking-[0.25em] text-gold mb-2">
+                        Day 1 &bull; Friday, January 22, 2027
+                    </p>
+                    <div class="glass-navy rounded-3xl p-6 sm:p-8 border border-gold/30 space-y-4">
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold/20 pb-3">
+                            <h3 class="font-playfair text-2xl sm:text-3xl text-cloud">Engagement &amp; Sangeet</h3>
+                            <span class="px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-xs uppercase tracking-widest text-gold-light">7:00 PM</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-cloud/80 font-light">
+                            <li><strong class="text-gold-light font-medium">Men (Engagement):</strong> Blazers / Suits / Tuxedos</li>
+                            <li><strong class="text-gold-light font-medium">Ladies (Engagement):</strong> Gowns / Sarees</li>
+                            <li><strong class="text-gold-light font-medium">Sangeet:</strong> Outfits as per your dance performance</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- DAY 2 -->
+                <div class="relative pl-8 sm:pl-12 reveal">
+                    <div class="absolute -left-[13px] top-1 w-6 h-6 rounded-full bg-navy-deep border-2 border-gold flex items-center justify-center shadow-[0_0_12px_rgba(212,175,55,0.6)]">
+                        <span class="w-2 h-2 rounded-full bg-gold"></span>
+                    </div>
+                    <p class="font-cinzel text-xs sm:text-sm uppercase tracking-[0.25em] text-gold mb-2">
+                        Day 2 &bull; Saturday, January 23, 2027
+                    </p>
+                    <div class="glass-navy rounded-3xl p-6 sm:p-8 border border-gold/30 space-y-6">
+                        <!-- Puja -->
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold/15 pb-4">
+                            <div>
+                                <h3 class="font-playfair text-2xl text-cloud">Puja</h3>
+                                <p class="text-xs text-cloud/65 mt-1">Auspicious morning prayers &amp; blessings</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-xs uppercase tracking-widest text-gold-light">10:00 AM</span>
+                        </div>
+                        <!-- Haldi -->
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold/15 pb-4">
+                            <div>
+                                <h3 class="font-playfair text-2xl text-cloud">Haldi</h3>
+                                <p class="text-sm text-cloud/80 mt-1 font-light">
+                                    <strong class="text-gold-light font-medium">Dress Code:</strong> Traditional Haldi attire (Men &amp; Ladies)
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-xs uppercase tracking-widest text-gold-light">3:00 PM Onwards</span>
+                        </div>
+                        <!-- DJ Night & Mehendi -->
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <div>
+                                <h3 class="font-playfair text-2xl text-cloud">DJ Night &amp; Mehendi (Common Dance)</h3>
+                                <p class="text-sm text-cloud/80 mt-1 font-light">
+                                    <strong class="text-gold-light font-medium">Theme:</strong> Bollywood Retro (70s–80s) — retro-inspired outfits for Men &amp; Ladies
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-xs uppercase tracking-widest text-gold-light">7:00 PM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DAY 3 -->
+                <div class="relative pl-8 sm:pl-12 reveal">
+                    <div class="absolute -left-[13px] top-1 w-6 h-6 rounded-full bg-gold border-2 border-gold-light flex items-center justify-center shadow-[0_0_18px_rgba(212,175,55,0.9)]">
+                        <svg class="w-3.5 h-3.5 text-navy-deep" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M21 16v-2l-8-5V3.5A1.5 1.5 0 0 0 11.5 2 1.5 1.5 0 0 0 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                        </svg>
+                    </div>
+                    <p class="font-cinzel text-xs sm:text-sm uppercase tracking-[0.25em] text-gold mb-2">
+                        Day 3 &bull; Sunday, January 24, 2027
+                    </p>
+                    <div class="glass-navy rounded-3xl p-6 sm:p-8 border border-gold/40 space-y-6">
+                        <!-- Baraat -->
+                        <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-gold/15 pb-4">
+                            <div>
+                                <h3 class="font-playfair text-2xl text-cloud">Baraat</h3>
+                                <p class="text-sm text-cloud/80 mt-1 font-light">
+                                    <strong class="text-gold-light font-medium">Men:</strong> Dhoti, Kurta &amp; Feta &nbsp;|&nbsp;
+                                    <strong class="text-gold-light font-medium">Ladies:</strong> Nauvari Saree
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-gold/15 border border-gold/35 text-xs uppercase tracking-widest text-gold-light">10:00 AM</span>
+                        </div>
+                        <!-- Wedding Ceremony -->
+                        <div class="flex flex-wrap items-baseline justify-between gap-2">
+                            <div>
+                                <h3 class="font-playfair text-2xl sm:text-3xl text-gold-light">Wedding Ceremony</h3>
+                                <p class="text-sm text-cloud/80 mt-1 font-light">
+                                    <strong class="text-gold-light font-medium">Theme:</strong> Traditional Ethnic attire for Men &amp; Ladies
+                                </p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full bg-gold text-navy-deep font-semibold text-xs uppercase tracking-widest">10:30 AM (Around 11:00 AM)</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <div class="gold-rule max-w-xs mx-auto"></div>
+
+    <!-- 6. DESTINATION & NAVIGATION (VENUE SECTION) -->
+    <section id="venue" class="py-20 px-4 sm:px-6">
+        <div class="max-w-5xl mx-auto reveal">
+            <div class="text-center mb-12">
+                <span class="text-xs uppercase tracking-[0.3em] text-gold-light">Arrival Coordinates</span>
+                <h2 class="font-cinzel text-3xl sm:text-5xl text-gold-foil mt-2">Destination &amp; Navigation</h2>
+            </div>
+
+            <div class="grid md:grid-cols-5 gap-6 items-stretch">
+                <!-- Venue Details Card -->
+                <div class="md:col-span-2 glass-navy rounded-3xl p-8 border border-gold/35 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-gold/15 border border-gold/40 flex items-center justify-center text-gold mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-cinzel text-2xl text-gold-light mb-2">Sujanpur Tihra</h3>
+                        <p class="text-sm text-cloud/80 leading-relaxed mb-6">
+                            Himachal Pradesh 176110, India
+                        </p>
+                        <p class="text-xs uppercase tracking-widest text-cloud/55 mb-8">
+                            Nestled in the scenic hills of Hamirpur district — ready to welcome you for Flight DS-2027.
+                        </p>
+                    </div>
+
+                    <a
+                            href="https://www.google.com/maps/dir/?api=1&destination=Sujanpur+Tihra,+Himachal+Pradesh+176110"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="inline-flex items-center justify-center gap-2 w-full py-3.5 px-6 rounded-full bg-gradient-to-r from-gold-dark via-gold to-gold-light text-navy-deep font-cinzel font-bold text-xs tracking-[0.18em] uppercase hover:shadow-[0_0_25px_rgba(212,175,55,0.5)] transition-all"
+                    >
+                        <span>Open Flight Path (Google Maps)</span>
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                        </svg>
+                    </a>
+                </div>
+
+                <!-- Embedded Map -->
+                <div class="md:col-span-3 glass-navy rounded-3xl p-2 border border-gold/35 overflow-hidden min-h-[300px]">
+                    <iframe
+                            title="Sujanpur Tihra, Himachal Pradesh Map"
+                            class="w-full h-full min-h-[290px] rounded-2xl grayscale-[25%] contrast-[1.05]"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade"
+                            src="https://maps.google.com/maps?q=Sujanpur%20Tihra,%20Himachal%20Pradesh%20176110&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                    ></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer class="py-14 px-6 text-center bg-navy-deep border-t border-gold/25">
+        <p class="text-xs uppercase tracking-[0.28em] text-cloud/65 mb-2">
+            With Best Compliments &amp; Warm Regards
+        </p>
+        <p class="font-cinzel text-2xl sm:text-3xl text-gold-foil font-semibold mb-6">
+            The Takle Family
+        </p>
+
+        <!-- Subtle Aviation Wing Graphic -->
+        <div class="flex items-center justify-center gap-3 text-gold/80 mb-4">
+            <svg class="w-40 h-auto" viewBox="0 0 220 30" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M10 15H88L102 6L110 15L118 6L132 15H210" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M30 21H92L110 12L128 21H190" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.65" stroke-linecap="round"/>
+                <circle cx="110" cy="15" r="3" fill="currentColor"/>
+            </svg>
+        </div>
+        <p class="font-cinzel text-xs tracking-[0.3em] uppercase text-gold-light/85">
+            Flight DS-2027 &bull; Cleared for Forever
+        </p>
+    </footer>
+</main>
+
+<!-- =========================================================
+     JAVASCRIPT: Scroll Reset, Sequential Audio + Takeoff, Countdown
+     ========================================================= -->
+<script>
+    function resetScrollToTop() {
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+    }
+
+    window.addEventListener('beforeunload', resetScrollToTop);
+    window.addEventListener('pageshow', resetScrollToTop);
+    window.addEventListener('load', resetScrollToTop);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        resetScrollToTop();
+
+        // 1. Twinkling Stars Generator for Pre-Flight Gate
+        const starsContainer = document.getElementById('stars-container');
+        for (let i = 0; i < 45; i++) {
+            const star = document.createElement('span');
+            star.className = 'star';
+            const size = Math.random() * 2.5 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            star.style.animationDelay = `${Math.random() * 3}s`;
+            starsContainer.appendChild(star);
+        }
+
+        // 2. Audio & Announcement State
+        const announcementText = "Namaskar! Flight DS-2027, Sujanpur Tihra ki ore jaane ke liye taiyaar hai. Kripya apni kursi ki peti baandh lijiye, apni tray tables band kar dijiye, aur apna dil aur pyaar seedha kar lijiye—kyunki Captain Devashish aur Captain Shatakshi ki shaadi ki udaan ab shuru hone wali hai. Aapki yaatra mangalmay aur mazedaar ho!";
+        const announcementAudioEl = document.getElementById('announcementAudio');
+        const bgMusicEl = document.getElementById('bgMusic');
+
+        let audioCtx = null;
+        let ambientInterval = null;
+        let masterGain = null;
+        let isMuted = false;
+        let enteredSite = false;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContextClass();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = isMuted ? 0 : 0.25;
+                masterGain.connect(audioCtx.destination);
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        // Synthesized dual-tone aircraft cabin chime (ding-dong)
+        function playCabinChime() {
+            return new Promise((resolve) => {
+                try {
+                    ensureAudioContext();
+                    const now = audioCtx.currentTime;
+
+                    const playTone = (freq, start, duration) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, start);
+                        gain.gain.setValueAtTime(0.001, start);
+                        gain.gain.exponentialRampToValueAtTime(0.32, start + 0.03);
+                        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(start);
+                        osc.stop(start + duration + 0.05);
+                    };
+
+                    playTone(659.25, now, 0.55);        // E5
+                    playTone(523.25, now + 0.48, 0.85); // C5
+
+                    setTimeout(resolve, 1100);
+                } catch (e) {
+                    resolve();
+                }
+            });
+        }
+
+        // Gentle synthesized ambient romantic chord progression (fallback if mp3 is absent/blocked)
+        function startSynthesizedMusic() {
+            try {
+                ensureAudioContext();
+                if (ambientInterval) return;
+
+                const chords = [
+                    [261.63, 329.63, 392.00, 493.88],
+                    [220.00, 261.63, 329.63, 392.00],
+                    [174.61, 220.00, 261.63, 329.63],
+                    [196.00, 246.94, 293.66, 329.63]
+                ];
+
+                let chordIndex = 0;
+                const playChord = () => {
+                    if (!audioCtx || isMuted) return;
+                    const now = audioCtx.currentTime;
+                    const notes = chords[chordIndex % chords.length];
+                    chordIndex++;
+
+                    notes.forEach((freq) => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.045, now + 1.2);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+                        osc.connect(gain);
+                        gain.connect(masterGain);
+                        osc.start(now);
+                        osc.stop(now + 4.6);
+                    });
+                };
+
+                playChord();
+                ambientInterval = setInterval(playChord, 4200);
+            } catch (e) {
+                // Fail silently if Web Audio is unavailable
+            }
+        }
+
+        function startBackgroundMusic() {
+            if (bgMusicEl && bgMusicEl.getAttribute('src')) {
+                bgMusicEl.muted = isMuted;
+                bgMusicEl.play().catch(() => {
+                    startSynthesizedMusic();
+                });
+            } else {
+                startSynthesizedMusic();
+            }
+        }
+
+        // Plays announcement.mp3 (or chime + speech fallback) and resolves once finished
+        function playAnnouncementUntilDone() {
+            return new Promise((resolve) => {
+                const fallbackSpeech = () => {
+                    playCabinChime().then(() => {
+                        if (isMuted || !('speechSynthesis' in window)) {
+                            resolve();
+                            return;
+                        }
+                        window.speechSynthesis.cancel();
+                        const utter = new SpeechSynthesisUtterance(announcementText);
+                        utter.lang = 'hi-IN';
+                        utter.rate = 0.95;
+                        utter.onend = () => resolve();
+                        utter.onerror = () => resolve();
+                        window.speechSynthesis.speak(utter);
+                    });
+                };
+
+                if (announcementAudioEl && announcementAudioEl.getAttribute('src')) {
+                    let settled = false;
+                    const finish = () => {
+                        if (settled) return;
+                        settled = true;
+                        announcementAudioEl.removeEventListener('ended', finish);
+                        announcementAudioEl.removeEventListener('error', onErr);
+                        resolve();
+                    };
+                    const onErr = () => {
+                        if (settled) return;
+                        settled = true;
+                        announcementAudioEl.removeEventListener('ended', finish);
+                        announcementAudioEl.removeEventListener('error', onErr);
+                        fallbackSpeech();
+                    };
+
+                    announcementAudioEl.muted = isMuted;
+                    announcementAudioEl.currentTime = 0;
+                    announcementAudioEl.addEventListener('ended', finish, { once: true });
+                    announcementAudioEl.addEventListener('error', onErr, { once: true });
+
+                    const playPromise = announcementAudioEl.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => {
+                            announcementAudioEl.removeEventListener('ended', finish);
+                            announcementAudioEl.removeEventListener('error', onErr);
+                            fallbackSpeech();
+                        });
+                    }
+                } else {
+                    fallbackSpeech();
+                }
+            });
+        }
+
+        // Cinematic Runway Takeoff & Website Launch (rAF Physics Climb)
+        const gate = document.getElementById('preflight-gate');
+        const runwaySurface = document.getElementById('runway-surface');
+        const runwayCenterline = document.querySelector('.runway-centerline');
+        const mainContent = document.getElementById('main-content');
+        const audioControls = document.getElementById('audio-controls');
+        const gatePlane = document.getElementById('gate-plane');
+        const contrails = Array.from(document.querySelectorAll('.contrail-vertical'));
+        const takeoffVeil = document.getElementById('takeoff-veil');
+        const takeoffBtn = document.getElementById('takeoff-btn');
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function sampleClimbScale(t) {
+            if (t < 0.22) {
+                const k = easeInOutCubic(t / 0.22);
+                return 1 + 0.06 * k;
+            }
+            if (t < 0.65) {
+                const k = easeInOutCubic((t - 0.22) / 0.43);
+                return 1.06 + (0.72 - 1.06) * k;
+            }
+            const k = easeInOutCubic((t - 0.65) / 0.35);
+            return 0.72 + (0.42 - 0.72) * k;
+        }
+
+        function runSmoothTakeoff() {
+            const startY = 0;
+            const travelDistance = Math.max(window.innerHeight * 1.18, 760);
+            const duration = 3100;
+            const spoolDuration = 400;
+            const startTime = performance.now();
+
+            if (runwayCenterline) {
+                runwayCenterline.style.animationDuration = '0.45s';
+            }
+
+            let veilTriggered = false;
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const t = Math.min(elapsed / duration, 1);
+
+                const spoolEnvelope = elapsed < spoolDuration ? Math.cos((elapsed / spoolDuration) * (Math.PI / 2)) : 0;
+                const jitterX = Math.sin(elapsed * 0.095) * 0.9 * spoolEnvelope;
+
+                const accelCurve = Math.pow(t, 1.72);
+                const y = startY - travelDistance * accelCurve;
+                const scale = sampleClimbScale(t);
+
+                const blurPx = t < 0.35 ? 0 : (t - 0.35) * 2.6;
+                const opacity = t < 0.82 ? 1 : Math.max(0, 1 - (t - 0.82) / 0.18);
+
+                gatePlane.style.transform = `translate3d(${jitterX.toFixed(2)}px, ${y.toFixed(1)}px, 0) scale3d(${scale.toFixed(3)}, ${scale.toFixed(3)}, 1)`;
+                gatePlane.style.opacity = opacity.toFixed(3);
+                gatePlane.style.filter = `blur(${blurPx.toFixed(2)}px) drop-shadow(0 ${Math.round(14 + t * 24)}px ${Math.round(24 + t * 28)}px rgba(0,0,0,0.82))`;
+
+                if (runwayCenterline) {
+                    const speedSec = Math.max(0.22, 0.55 - t * 0.33);
+                    runwayCenterline.style.animationDuration = `${speedSec.toFixed(2)}s`;
+                }
+
+                const contrailEnvelope = t < 0.18 ? t / 0.18 : Math.max(0, 1 - (t - 0.18) / 0.82);
+                const contrailScaleY = 0.25 + t * 1.65;
+                const contrailOffset = t * 76;
+                contrails.forEach((c) => {
+                    c.style.opacity = (contrailEnvelope * 0.72).toFixed(3);
+                    c.style.transform = `translate3d(0, ${contrailOffset.toFixed(1)}px, 0) scaleY(${contrailScaleY.toFixed(2)})`;
+                });
+
+                if (t >= 0.86 && !veilTriggered) {
+                    veilTriggered = true;
+                    takeoffVeil.classList.remove('opacity-0');
+                    takeoffVeil.classList.add('opacity-100');
+                }
+
+                if (t < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    resetScrollToTop();
+                    gate.classList.add('opacity-0', 'pointer-events-none');
+                    document.body.classList.remove('locked');
+                    mainContent.classList.remove('opacity-0');
+                    audioControls.classList.remove('hidden');
+                    const fxLayer = document.getElementById('ambient-fx-layer');
+                    if (fxLayer) fxLayer.classList.remove('opacity-0');
+
+                    // 3) Play ramayana-mangal-rang.mp3 AFTER flight takeoff completes
+                    startBackgroundMusic();
+
+                    setTimeout(() => {
+                        takeoffVeil.classList.remove('opacity-100');
+                        takeoffVeil.classList.add('opacity-0');
+                        gate.classList.add('hidden');
+                    }, 950);
+                }
+            }
+
+            requestAnimationFrame(step);
+        }
+
+        // Trigger sequence on click/touch anywhere on the landing page
+        function initiateTakeoffSequence() {
+            if (enteredSite) return;
+            enteredSite = true;
+            gate.classList.remove('cursor-pointer');
+            takeoffBtn.disabled = true;
+            takeoffBtn.classList.add('opacity-60', 'pointer-events-none');
+
+            // Unlock audio context on user gesture
+            ensureAudioContext();
+
+            // 1) Play announcement.mp3 first
+            playAnnouncementUntilDone().then(() => {
+                // 2) Kick off flight takeoff animation once announcement completes
+                runwaySurface.classList.add('runway-fast');
+                gatePlane.classList.remove('plane-idle');
+                gatePlane.classList.add('taking-off');
+                requestAnimationFrame(runSmoothTakeoff);
+            });
+        }
+
+        gate.addEventListener('click', initiateTakeoffSequence);
+        gate.addEventListener('touchstart', initiateTakeoffSequence, { passive: true });
+
+        // Mute / Unmute Toggle
+        const iconMuted = document.getElementById('icon-muted');
+        const iconUnmuted = document.getElementById('icon-unmuted');
+        const muteToggleBtn = document.getElementById('mute-toggle-btn');
+        if (muteToggleBtn) {
+            muteToggleBtn.addEventListener('click', () => {
+                isMuted = !isMuted;
+                if (masterGain) masterGain.gain.value = isMuted ? 0 : 0.25;
+                if (bgMusicEl) bgMusicEl.muted = isMuted;
+                if (announcementAudioEl) announcementAudioEl.muted = isMuted;
+                if (isMuted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+                if (iconMuted) iconMuted.classList.toggle('hidden', !isMuted);
+                if (iconUnmuted) iconUnmuted.classList.toggle('hidden', isMuted);
+            });
+        }
+
+        // 3. Countdown Timer to January 24, 2027 10:30:00 AM IST
+        const weddingDate = new Date('2027-01-24T10:30:00+05:30').getTime();
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minsEl = document.getElementById('minutes');
+        const secsEl = document.getElementById('seconds');
+
+        function updateCountdown() {
+            if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+            const now = Date.now();
+            const diff = weddingDate - now;
+            if (diff <= 0) {
+                daysEl.textContent = '00';
+                hoursEl.textContent = '00';
+                minsEl.textContent = '00';
+                secsEl.textContent = '00';
+                return;
+            }
+            daysEl.textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+            hoursEl.textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+            minsEl.textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+            secsEl.textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        // 4. Scroll Reveal Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // 5. Scrollable Photo Gallery Controls (1.jpg – 8.jpg)
+        const galleryTrack = document.getElementById('gallery-track');
+        const galleryPrev = document.getElementById('gallery-prev');
+        const galleryNext = document.getElementById('gallery-next');
+        const galleryDots = document.getElementById('gallery-dots');
+
+        if (galleryTrack && galleryDots) {
+            const slides = Array.from(galleryTrack.querySelectorAll('figure'));
+            const dots = slides.map((_, idx) => {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.setAttribute('aria-label', `Go to photo ${idx + 1}`);
+                dot.className = `h-1.5 rounded-full transition-all duration-300 ${idx === 0 ? 'w-6 bg-gold' : 'w-1.5 bg-gold/35 hover:bg-gold/65'}`;
+                dot.addEventListener('click', () => {
+                    slides[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                });
+                galleryDots.appendChild(dot);
+                return dot;
+            });
+
+            const getStep = () => (slides[0]?.offsetWidth || 320) + 24;
+
+            if (galleryPrev) {
+                galleryPrev.addEventListener('click', () => {
+                    galleryTrack.scrollBy({ left: -getStep(), behavior: 'smooth' });
+                });
+            }
+            if (galleryNext) {
+                galleryNext.addEventListener('click', () => {
+                    galleryTrack.scrollBy({ left: getStep(), behavior: 'smooth' });
+                });
+            }
+
+            galleryTrack.addEventListener('scroll', () => {
+                const center = galleryTrack.scrollLeft + galleryTrack.clientWidth / 2;
+                let closestIdx = 0;
+                let minDist = Infinity;
+                slides.forEach((slide, idx) => {
+                    const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
+                    const dist = Math.abs(center - slideCenter);
+                    if (dist < minDist) {
+                        minDist = dist;
+                        closestIdx = idx;
+                    }
+                });
+                dots.forEach((dot, idx) => {
+                    dot.className = `h-1.5 rounded-full transition-all duration-300 ${idx === closestIdx ? 'w-6 bg-gold' : 'w-1.5 bg-gold/35 hover:bg-gold/65'}`;
+                });
+            }, { passive: true });
+        }
+
+        // 6. Ambient Falling Raindrops & Rose/Marigold Petals Generator
+        const fxLayer = document.getElementById('ambient-fx-layer');
+        if (fxLayer && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            for (let i = 0; i < 24; i++) {
+                const drop = document.createElement('span');
+                drop.className = 'raindrop';
+                drop.style.left = `${Math.random() * 100}%`;
+                drop.style.height = `${Math.random() * 20 + 18}px`;
+                drop.style.animationDuration = `${(Math.random() * 1.4 + 1.6).toFixed(2)}s`;
+                drop.style.animationDelay = `${(Math.random() * 4).toFixed(2)}s`;
+                fxLayer.appendChild(drop);
+            }
+            for (let i = 0; i < 16; i++) {
+                const petal = document.createElement('span');
+                petal.className = `petal ${i % 2 === 0 ? 'petal-rose' : 'petal-marigold'}`;
+                const size = Math.random() * 8 + 8;
+                petal.style.width = `${size}px`;
+                petal.style.height = `${size * 1.25}px`;
+                petal.style.left = `${Math.random() * 100}%`;
+                petal.style.animationDuration = `${(Math.random() * 6 + 9).toFixed(2)}s`;
+                petal.style.animationDelay = `${(Math.random() * 8).toFixed(2)}s`;
+                fxLayer.appendChild(petal);
+            }
+        }
+    });
+</script>
+</body>
+</html>
+```[cite: 2]
