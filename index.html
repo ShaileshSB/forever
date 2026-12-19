@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight DS-2027 | Capt. Devashish & Capt. Shatakshi Wedding Invitation</title>
+
+    <!-- Force browser to always start at the top on refresh/reload -->
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        window.scrollTo(0, 0);
+    </script>
+
+    <!-- Google Fonts: Cormorant Garamond, Great Vibes, Cinzel, Montserrat -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            DEFAULT: '#160d18',
+                            deep: '#0d060f',
+                            light: '#241426',
+                            slate: '#351c33',
+                        },
+                        gold: {
+                            light: '#f7d9cf',
+                            DEFAULT: '#d99a8c',
+                            dark: '#9e5e54',
+                        },
+                        cloud: '#fdf8f5',
+                    },
+                    fontFamily: {
+                        cinzel: ['"Cormorant Garamond"', 'Cinzel', 'serif'],
+                        playfair: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                        sans: ['Montserrat', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #160d18;
+            background-image: radial-gradient(circle at 50% 0%, #2a1426 0%, #160d18 55%, #0d060f 100%);
+            color: #fdf8f5;
+            overflow-x: hidden;
+        }
+
+        /* Lock scroll while pre-flight gate is active */
+        body.locked {
+            overflow: hidden;
+        }
+
+        /* Twinkling Stars */
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 0.95; transform: scale(1.2); }
+        }
+        .star {
+            position: absolute;
+            border-radius: 9999px;
+            background: #f8fafc;
+            animation: twinkle linear infinite;
+        }
+
+        /* Radar Sweep */
+        @keyframes radarSweep {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .radar-sweep {
+            background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, rgba(217, 154, 140, 0.24) 360deg);
+            animation: radarSweep 6s linear infinite;
+        }
+
+        /* Runway Approach Lights */
+        @keyframes runwayPulse {
+            0%, 100% { opacity: 0.25; box-shadow: 0 0 4px rgba(217, 154, 140, 0.25); }
+            50% { opacity: 1; box-shadow: 0 0 18px rgba(247, 217, 207, 0.95); }
+        }
+        .runway-light {
+            animation: runwayPulse 1.5s ease-in-out infinite;
+        }
+        .runway-fast .runway-light {
+            animation-duration: 0.35s;
+        }
+
+        /* Animated Vertical Runway Centerline Dashes (rush downward) */
+        @keyframes runwayScrollVertical {
+            from { background-position: 0 0; }
+            to { background-position: 0 96px; }
+        }
+        .runway-centerline {
+            background-image: repeating-linear-gradient(
+                to bottom,
+                rgba(248, 250, 252, 0.92) 0px,
+                rgba(248, 250, 252, 0.92) 38px,
+                transparent 38px,
+                transparent 96px
+            );
+            animation: runwayScrollVertical 1.6s linear infinite;
+            will-change: background-position;
+        }
+        .runway-fast .runway-centerline {
+            animation-duration: 0.34s;
+        }
+
+        /* Vertical Perspective Runway Deck */
+        .runway-deck {
+            background: linear-gradient(180deg, #0d060f 0%, #1d0f20 55%, #0f0712 100%);
+            transform: perspective(520px) rotateX(22deg);
+            transform-origin: bottom center;
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.85);
+        }
+
+        /* Subtle Idle Plane Hover */
+        @keyframes planeIdleVertical {
+            0%, 100% { transform: translate3d(0, 0px, 0); }
+            50% { transform: translate3d(0, -3px, 0); }
+        }
+        .plane-idle {
+            will-change: transform;
+            animation: planeIdleVertical 3.2s ease-in-out infinite;
+        }
+
+        /* rAF-driven takeoff state */
+        .taking-off {
+            will-change: transform, opacity, filter;
+            animation: none !important;
+        }
+
+        /* Contrails driven smoothly by JS takeoff progress */
+        .contrail-vertical {
+            height: 185px;
+            transform-origin: top center;
+            will-change: transform, opacity;
+            transition: none;
+        }
+
+        /* Soft veil crossfade for takeoff transition */
+        #takeoff-veil {
+            background: radial-gradient(circle at 50% 25%, rgba(247, 217, 207, 0.16), rgba(13, 6, 15, 0.96) 72%);
+            transition: opacity 950ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Wingtip Navigation Beacons */
+        @keyframes beaconBlink {
+            0%, 100% { opacity: 0.45; transform: scale(0.9); }
+            50% { opacity: 1; transform: scale(1.3); }
+        }
+        .beacon-blink {
+            animation: beaconBlink 1.2s ease-in-out infinite;
+            transform-origin: center;
+        }
+
+        /* Rose-Gold Foil Text */
+        .text-gold-foil {
+            background: linear-gradient(135deg, #b36b60 0%, #fae3da 45%, #d99a8c 72%, #9e5e54 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Boarding Pass Perforation Notches */
+        .ticket-card {
+            position: relative;
+        }
+        .ticket-notch-left, .ticket-notch-right {
+            position: absolute;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background-color: #160d18;
+            border: 1px solid rgba(217, 154, 140, 0.38);
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+        .ticket-notch-left { left: -12px; }
+        .ticket-notch-right { right: -12px; }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Subtle Rose-Gold Divider */
+        .gold-rule {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(217, 154, 140, 0.7), transparent);
+        }
+
+        /* Romantic Velvet Glass Card */
+        .glass-navy {
+            background: linear-gradient(145deg, rgba(36, 20, 38, 0.82), rgba(22, 13, 24, 0.92));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(217, 154, 140, 0.28);
+        }
+
+        /* Hide scrollbars cleanly for horizontal gallery */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Ambient Falling Raindrops & Rose/Marigold Petals */
+        #ambient-fx-layer {
+            position: fixed;
+            inset: 0;
+            pointer
